@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Previsão de Desconto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+            font-weight: 400;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .btn-calculate {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin-top: 10px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-placeholder {
+            color: #95a5a6;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .faixa-recomendada {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .faixa-destaque {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 6px solid;
+        }
+
+        .faixa-destaque.classe-1 {
+            border-left-color: #3498db;
+        }
+
+        .faixa-destaque.classe-2 {
+            border-left-color: #f39c12;
+        }
+
+        .faixa-destaque.classe-3 {
+            border-left-color: #e74c3c;
+        }
+
+        .faixa-titulo {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .faixa-valor {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .classe-1 { color: #3498db; }
+        .classe-2 { color: #f39c12; }
+        .classe-3 { color: #e74c3c; }
+
+        .probabilidades {
+            margin-top: 25px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .probabilidades.show {
+            display: block;
+        }
+
+        .probabilidades h3 {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .btn-toggle-prob {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-toggle-prob:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .proposta-calculada {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+
+        .proposta-calculada h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .valor-proposta {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 10px 0;
+            color: white;
+        }
+
+        .desconto-info {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 10px;
+            color: white;
+        }
+
+        .proposta-valor {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .proposta-detalhes {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .contraproposta-input {
+            margin-top: 25px;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .contraproposta-input h3 {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .contraproposta-input input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .contraproposta-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-analisar {
+            width: 100%;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .btn-analisar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .prob-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .prob-item:last-child {
+            border-bottom: none;
+        }
+
+        .prob-label {
+            font-weight: 500;
+            color: #34495e;
+        }
+
+        .prob-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .grafico-container {
+            margin-top: 30px;
+        }
+
+        .grafico-container img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: #c33;
+            border: 2px solid #fcc;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .faixa-recomendada {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Sistema de Previsão de Desconto</h1>
+            <p>Random Forest - Análise de Margem de Lucro</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- COLUNA ESQUERDA: INPUTS -->
+            <div>
+                <!-- Dados do Cliente -->
+                <div class="card">
+                    <h2 class="card-title">📊 Dados do Cliente</h2>
+                    <form id="formPrevisao">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Região</label>
+                                <select id="id_regiao" name="id_regiao" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Dólar (R$)</label>
+                                <select id="dolar" name="dolar" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Faturamento Anual</label>
+                                <select id="faixa_faturamento_anual" name="faixa_faturamento_anual" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Idade da Empresa</label>
+                                <select id="faixa_idade_empresa" name="faixa_idade_empresa" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Número de Lojas</label>
+                                <select id="faixa_n_lojas" name="faixa_n_lojas" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Número de Funcionários</label>
+                                <select id="faixa_n_funcionarios" name="faixa_n_funcionarios" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Capital Social</label>
+                                <select id="faixa_capital_social" name="faixa_capital_social" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Total de Produtos</label>
+                                <select id="faixa_total_produtos" name="faixa_total_produtos" required>
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Dados do Pacote de Produtos -->
+                <div class="card" style="margin-top: 30px;">
+                    <h2 class="card-title">📦 Pacote de Produtos</h2>
+                    <div class="produtos-section" style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <table class="produtos-table" id="tabelaProdutos" style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
+                            <thead>
+                                <tr style="background: #667eea; color: white;">
+                                    <th style="padding: 12px; text-align: left; font-size: 0.9em;">Nome do Produto</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 0.9em;">Preço Unit. (R$)</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 0.9em;">Custo Unit. (R$)</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 0.9em;">Quantidade</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 0.9em;">Subtotal</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 0.9em;">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="produtosBody">
+                                <!-- Produtos serão adicionados aqui -->
+                            </tbody>
+                        </table>
+                        <button type="button" class="btn-adicionar" onclick="adicionarProduto()" style="background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 1em; margin-top: 10px; width: 100%;">
+                            ➕ Adicionar Produto
+                        </button>
+                        
+                        <div class="resumo-pacote" id="resumoPacote" style="display: none; background: #e8f5e9; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                            <h4 style="color: #27ae60; margin-bottom: 10px;">📊 Resumo do Pacote</h4>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.95em;">
+                                <strong style="color: #555;">Total de Itens:</strong>
+                                <span id="totalItens">0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.95em;">
+                                <strong style="color: #555;">Preço Total:</strong>
+                                <span id="precoTotal">R$ 0,00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.95em;">
+                                <strong style="color: #555;">Custo Total:</strong>
+                                <span id="custoTotal">R$ 0,00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.95em;">
+                                <strong style="color: #555;">Margem Bruta:</strong>
+                                <span id="margemBruta">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn-calculate" onclick="calcular()">
+                        🚀 CALCULAR RECOMENDAÇÃO
+                    </button>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: OUTPUTS -->
+            <div>
+                <!-- Resultado -->
+                <div class="card" style="margin-bottom: 30px;">
+                    <h2 class="card-title">🎯 Resultado da Análise</h2>
+                    <div id="resultadoContainer">
+                        <div class="result-placeholder">
+                            Preencha os dados e clique em "Calcular Recomendação"
+                        </div>
+                    </div>
+                    <div id="loadingContainer" class="loading">
+                        <div class="spinner"></div>
+                        <p>Processando...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let faixasData = {};
+        let contadorProdutos = 0;
+        let resultadoAtual = null;
+
+        // Carregar faixas ao iniciar a página
+        async function carregarFaixas() {
+            try {
+                const response = await fetch('/api/faixas');
+                faixasData = await response.json();
+                
+                // Popular os dropdowns
+                popularDropdown('id_regiao', faixasData.regiao, 'nome');
+                popularDropdown('dolar', faixasData.dolar, 'label', 'valor');
+                popularDropdown('faixa_faturamento_anual', faixasData.faturamento_anual, 'faixa');
+                popularDropdown('faixa_idade_empresa', faixasData.idade_empresa, 'faixa');
+                popularDropdown('faixa_n_lojas', faixasData.n_lojas, 'faixa');
+                popularDropdown('faixa_n_funcionarios', faixasData.n_funcionarios, 'faixa');
+                popularDropdown('faixa_capital_social', faixasData.capital_social, 'faixa');
+                popularDropdown('faixa_total_produtos', faixasData.total_produtos, 'faixa');
+            } catch (error) {
+                console.error('Erro ao carregar faixas:', error);
+            }
+        }
+
+        function popularDropdown(elementId, dados, labelField, valueField = 'id') {
+            const select = document.getElementById(elementId);
+            
+            dados.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[valueField];
+                option.textContent = item[labelField];
+                select.appendChild(option);
+            });
+        }
+
+        // Carregar faixas quando a página carregar
+        window.addEventListener('DOMContentLoaded', function() {
+            carregarFaixas();
+            adicionarProduto(); // Adiciona primeiro produto automaticamente
+        });
+
+        // Funções para gerenciar pacote de produtos
+        function adicionarProduto() {
+            contadorProdutos++;
+            const tbody = document.getElementById('produtosBody');
+            const row = tbody.insertRow();
+            row.id = `produto_${contadorProdutos}`;
+            
+            row.innerHTML = `
+                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"><input type="text" placeholder="Nome do produto" class="produto-nome" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" required></td>
+                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"><input type="number" step="0.01" min="0" placeholder="0.00" class="produto-preco" oninput="atualizarResumo()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" required></td>
+                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"><input type="number" step="0.01" min="0" placeholder="0.00" class="produto-custo" oninput="atualizarResumo()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" required></td>
+                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"><input type="number" min="1" value="1" class="produto-quantidade" oninput="atualizarResumo()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" required></td>
+                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;" class="produto-subtotal">R$ 0,00</td>
+                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"><button type="button" onclick="removerProduto(${contadorProdutos})" style="background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.9em;">🗑️</button></td>
+            `;
+            
+            atualizarResumo();
+        }
+
+        function removerProduto(id) {
+            const row = document.getElementById(`produto_${id}`);
+            if (row) {
+                row.remove();
+                atualizarResumo();
+            }
+        }
+
+        function atualizarResumo() {
+            const rows = document.querySelectorAll('#produtosBody tr');
+            let totalItens = 0;
+            let precoTotal = 0;
+            let custoTotal = 0;
+
+            rows.forEach(row => {
+                const preco = parseFloat(row.querySelector('.produto-preco').value) || 0;
+                const custo = parseFloat(row.querySelector('.produto-custo').value) || 0;
+                const quantidade = parseInt(row.querySelector('.produto-quantidade').value) || 0;
+                
+                const subtotal = preco * quantidade;
+                row.querySelector('.produto-subtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+                
+                totalItens += quantidade;
+                precoTotal += subtotal;
+                custoTotal += custo * quantidade;
+            });
+
+            const margem = precoTotal > 0 ? ((precoTotal - custoTotal) / precoTotal * 100) : 0;
+
+            document.getElementById('totalItens').textContent = totalItens;
+            document.getElementById('precoTotal').textContent = `R$ ${precoTotal.toFixed(2)}`;
+            document.getElementById('custoTotal').textContent = `R$ ${custoTotal.toFixed(2)}`;
+            document.getElementById('margemBruta').textContent = `${margem.toFixed(1)}%`;
+
+            document.getElementById('resumoPacote').style.display = rows.length > 0 ? 'block' : 'none';
+        }
+
+        function coletarProdutos() {
+            const rows = document.querySelectorAll('#produtosBody tr');
+            const produtos = [];
+
+            rows.forEach(row => {
+                const nome = row.querySelector('.produto-nome').value;
+                const preco = parseFloat(row.querySelector('.produto-preco').value) || 0;
+                const custo = parseFloat(row.querySelector('.produto-custo').value) || 0;
+                const quantidade = parseInt(row.querySelector('.produto-quantidade').value) || 0;
+
+                if (nome && preco > 0 && quantidade > 0) {
+                    produtos.push({
+                        nome: nome,
+                        preco_unitario: preco,
+                        custo_unitario: custo,
+                        quantidade: quantidade
+                    });
+                }
+            });
+
+            return produtos;
+        }
+
+        function toggleProbabilidades() {
+            const container = document.getElementById('probabilidadesContainer');
+            const btn = event.target;
+            
+            if (container.classList.contains('show')) {
+                container.classList.remove('show');
+                btn.textContent = '📈 Ver Distribuição de Probabilidades';
+            } else {
+                container.classList.add('show');
+                btn.textContent = '📊 Ocultar Distribuição de Probabilidades';
+            }
+        }
+
+        async function calcular() {
+            // Coletar produtos do pacote
+            const produtos = coletarProdutos();
+            
+            if (produtos.length === 0) {
+                alert('Adicione pelo menos um produto ao pacote!');
+                return;
+            }
+
+            // Coletar dados do formulário
+            const dados = {
+                id_regiao: document.getElementById('id_regiao').value,
+                dolar: document.getElementById('dolar').value,
+                faixa_faturamento_anual: document.getElementById('faixa_faturamento_anual').value,
+                faixa_idade_empresa: document.getElementById('faixa_idade_empresa').value,
+                faixa_n_lojas: document.getElementById('faixa_n_lojas').value,
+                faixa_n_funcionarios: document.getElementById('faixa_n_funcionarios').value,
+                faixa_capital_social: document.getElementById('faixa_capital_social').value,
+                faixa_total_produtos: document.getElementById('faixa_total_produtos').value,
+                produtos: produtos
+            };
+
+            // Validar campos obrigatórios
+            for (let key in dados) {
+                if (key !== 'produtos' && !dados[key]) {
+                    alert('Por favor, preencha todos os campos do cliente!');
+                    return;
+                }
+            }
+
+            // Mostrar loading
+            document.getElementById('resultadoContainer').style.display = 'none';
+            document.getElementById('loadingContainer').style.display = 'block';
+
+            try {
+                const response = await fetch('/prever', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await response.json();
+
+                if (resultado.success) {
+                    resultadoAtual = resultado; // Salvar resultado para uso posterior
+                    
+                    // Mostrar resultado
+                    const classeClass = `classe-${resultado.classe}`;
+                    
+                    document.getElementById('resultadoContainer').innerHTML = `
+                        <div class="faixa-destaque ${classeClass}">
+                            <div class="faixa-titulo">📊 Faixa de Desconto Recomendada</div>
+                            <div class="faixa-valor ${classeClass}">${resultado.faixa_recomendada}</div>
+                            <button class="btn-toggle-prob" onclick="toggleProbabilidades()">
+                                📈 Ver Distribuição de Probabilidades
+                            </button>
+                        </div>
+                        <div class="probabilidades" id="probabilidadesContainer">
+                            <h3>Distribuição de Probabilidades</h3>
+                            <div class="prob-item">
+                                <span class="prob-label">Classe 1 (0-8%)</span>
+                                <span class="prob-value classe-1">${(resultado.probabilidades[0] * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="prob-item">
+                                <span class="prob-label">Classe 2 (8-16%)</span>
+                                <span class="prob-value classe-2">${(resultado.probabilidades[1] * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="prob-item">
+                                <span class="prob-label">Classe 3 (16-24%)</span>
+                                <span class="prob-value classe-3">${(resultado.probabilidades[2] * 100).toFixed(1)}%</span>
+                            </div>
+                        </div>
+                        <div class="proposta-calculada">
+                            <h3>💡 Proposta Limite Recomendada (Pacote)</h3>
+                            <p style="background: #e3f2fd; padding: 10px 15px; border-radius: 6px; margin: 10px 0; font-size: 0.95em;">${resultado.quantidade_total_itens} itens no pacote</p>
+                            <div class="valor-proposta">R$ ${resultado.proposta_limite.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                            <p class="desconto-info">Desconto: ${resultado.desconto_percentual}%</p>
+                        </div>
+
+                        <div class="contraproposta-section" id="contrapropostaSection">
+                            <h3>🤝 Contraproposta do Cliente</h3>
+                            <p style="margin-bottom: 15px; color: #666; font-size: 0.9em;">
+                                Se o cliente apresentou uma contraproposta, insira abaixo para comparar as margens:
+                            </p>
+                            <div class="form-group">
+                                <label for="contraproposta_input">Valor Total da Contraproposta (Pacote Completo)</label>
+                                <input type="number" id="contraproposta_input" step="0.01" min="0" placeholder="Ex: 95000.00">
+                            </div>
+                            <button class="btn-primary" onclick="analisarContrapropostaPacote()" style="width: 100%;">
+                                📊 Analisar Contraproposta
+                            </button>
+                            
+                            <div id="graficoContainer" style="margin-top: 25px;"></div>
+                        </div>
+                    `;
+
+                    document.getElementById('resultadoContainer').style.display = 'block';
+                } else {
+                    document.getElementById('resultadoContainer').innerHTML = `
+                        <div class="alert alert-error">
+                            Erro: ${resultado.error}
+                        </div>
+                    `;
+                    document.getElementById('resultadoContainer').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('resultadoContainer').innerHTML = `
+                    <div class="alert alert-error">
+                        Erro ao processar requisição: ${error.message}
+                    </div>
+                `;
+                document.getElementById('resultadoContainer').style.display = 'block';
+            } finally {
+                document.getElementById('loadingContainer').style.display = 'none';
+            }
+        }
+
+        async function analisarContrapropostaPacote() {
+            const contrapropostaTotal = parseFloat(document.getElementById('contraproposta_input').value);
+
+            if (!contrapropostaTotal || contrapropostaTotal <= 0) {
+                alert('Por favor, insira um valor válido para a contraproposta');
+                return;
+            }
+
+            if (!resultadoAtual) {
+                alert('Primeiro calcule a recomendação');
+                return;
+            }
+
+            const dados = {
+                quantidade_total_itens: resultadoAtual.quantidade_total_itens,
+                preco_total_pacote: resultadoAtual.preco_total_pacote,
+                proposta_limite_total: resultadoAtual.proposta_limite,
+                contraproposta_total: contrapropostaTotal,
+                custo_total_pacote: resultadoAtual.custo_total_pacote
+            };
+
+            console.log('Enviando dados:', dados); // Debug
+
+            document.getElementById('loadingContainer').style.display = 'block';
+
+            try {
+                const response = await fetch('/gerar_grafico', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await response.json();
+                console.log('Resultado recebido:', resultado); // Debug
+
+                if (resultado.success) {
+                    const graficoContainer = document.getElementById('graficoContainer');
+                    if (graficoContainer) {
+                        graficoContainer.innerHTML = `
+                            <img src="data:image/png;base64,${resultado.grafico}" alt="Gráfico de Margens" style="width: 100%; border-radius: 10px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);">
+                        `;
+                        console.log('Gráfico inserido com sucesso'); // Debug
+                    } else {
+                        console.error('Elemento graficoContainer não encontrado!');
+                        alert('Erro: Elemento graficoContainer não encontrado');
+                    }
+                } else {
+                    alert('Erro ao gerar gráfico: ' + resultado.error);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao gerar gráfico: ' + error.message);
+            } finally {
+                document.getElementById('loadingContainer').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
